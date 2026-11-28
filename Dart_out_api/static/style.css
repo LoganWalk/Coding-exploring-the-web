@@ -237,3 +237,15 @@ button[type="reset"] {
   border-radius: 12px;
   corner-shape: squircle;
 }
+
+
+/* Make typed input easy to read on the dark page. */
+input {
+  color: #000000;
+  background-color: #FFFFFF;
+}
+
+input::placeholder {
+  color: #666666;
+  opacity: 1;
+}
