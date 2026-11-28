@@ -37,10 +37,6 @@ function onSubmit(btn, next) {
       const data = new FormData(btn.form);
       if (btn.name) data.append(btn.name, btn.value);
       const res = await fetch(btn.form.action, { method: "POST", body: data });
-      if (!res.ok) {
-        console.error("Server returned", res.status, "for", btn.form.action);
-        return;
-      }
 
       // Flask returns the updated page; copy its checkout results into this page.
       const responseHtml = await res.text();
@@ -50,6 +46,12 @@ function onSubmit(btn, next) {
 
       if (newRoutes && currentRoutes) {
         currentRoutes.innerHTML = newRoutes.innerHTML;
+      }
+
+      // Invalid dart scores show the server message but do not advance the inputs.
+      if (!res.ok) {
+        console.error("Server returned", res.status, "for", btn.form.action);
+        return;
       }
 
       next();
