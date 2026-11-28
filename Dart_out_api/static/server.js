@@ -41,6 +41,17 @@ function onSubmit(btn, next) {
         console.error("Server returned", res.status, "for", btn.form.action);
         return;
       }
+
+      // Flask returns the updated page; copy its checkout results into this page.
+      const responseHtml = await res.text();
+      const responseDocument = new DOMParser().parseFromString(responseHtml, "text/html");
+      const newRoutes = responseDocument.querySelector(".routes");
+      const currentRoutes = document.querySelector(".routes");
+
+      if (newRoutes && currentRoutes) {
+        currentRoutes.innerHTML = newRoutes.innerHTML;
+      }
+
       next();
     } catch (err) {
       console.error("Request failed:", err);
