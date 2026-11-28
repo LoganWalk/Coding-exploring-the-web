@@ -239,13 +239,13 @@ button[type="reset"] {
 }
 
 
-/* Make typed input easy to read on the dark page. */
-input {
+/* Keep typed dart scores black and readable inside the input boxes. */
+.page input {
   color: #000000;
   background-color: #FFFFFF;
 }
 
-input::placeholder {
+.page input::placeholder {
   color: #666666;
   opacity: 1;
 }
