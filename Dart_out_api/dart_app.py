@@ -734,9 +734,34 @@ def enter_start_num():
     return render_template("out.html")
 
 
+def invalid_dart_score():
+    return render_template(
+        "out.html",
+        message="Each dart score must be between 0 and 60.",
+        route="",
+        route_one="",
+        route_two="",
+        route_three=""
+    ), 400
+
+
+def get_dart_score(field_name):
+    try:
+        score = int(request.form.get(field_name, ""))
+    except (TypeError, ValueError):
+        return None
+
+    if score < 0 or score > 60:
+        return None
+
+    return score
+
+
 @app.route("/first-dart-double", methods=["POST"])
 def first_dart_double():
-    hit = int(request.form.get("hitDouble1"))
+    hit = get_dart_score("hitDouble1")
+    if hit is None:
+        return invalid_dart_score()
     session["first_double_hit"] = hit
 
     left_over = session["start_num"] - hit
@@ -750,7 +775,9 @@ def first_dart_double():
 
 @app.route("/second-dart-double", methods=["POST"])
 def second_dart_double():
-    hit = int(request.form.get("hitDouble2"))
+    hit = get_dart_score("hitDouble2")
+    if hit is None:
+        return invalid_dart_score()
     session["second_double_hit"] = hit
 
     left_over = (
@@ -768,7 +795,9 @@ def second_dart_double():
 
 @app.route("/third-dart-double", methods=["POST"])
 def third_dart_double():
-    hit = int(request.form.get("hitDouble3"))
+    hit = get_dart_score("hitDouble3")
+    if hit is None:
+        return invalid_dart_score()
 
     left_over = (
         session["start_num"]
@@ -782,7 +811,9 @@ def third_dart_double():
 
 @app.route("/first-dart-straight", methods=["POST"])
 def first_dart_straight():
-    hit = int(request.form.get("hitStraight1"))
+    hit = get_dart_score("hitStraight1")
+    if hit is None:
+        return invalid_dart_score()
     session["first_straight_hit"] = hit
 
     left_over = session["start_num"] - hit
@@ -796,7 +827,9 @@ def first_dart_straight():
 
 @app.route("/second-dart-straight", methods=["POST"])
 def second_dart_straight():
-    hit = int(request.form.get("hitStraight2"))
+    hit = get_dart_score("hitStraight2")
+    if hit is None:
+        return invalid_dart_score()
     session["second_straight_hit"] = hit
 
     left_over = (
@@ -814,7 +847,9 @@ def second_dart_straight():
 
 @app.route("/third-dart-straight", methods=["POST"])
 def third_dart_straight():
-    hit = int(request.form.get("hitStraight3"))
+    hit = get_dart_score("hitStraight3")
+    if hit is None:
+        return invalid_dart_score()
 
     left_over = (
         session["start_num"]
