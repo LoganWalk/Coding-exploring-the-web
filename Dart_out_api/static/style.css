@@ -240,12 +240,14 @@ button[type="reset"] {
 
 
 /* Keep typed dart scores black and readable inside the input boxes. */
-.page input {
+.content input[type="number"] {
   color: #000000;
+  -webkit-text-fill-color: #000000;
+  opacity: 1;
   background-color: #FFFFFF;
 }
 
-.page input::placeholder {
+.content input[type="number"]::placeholder {
   color: #666666;
   opacity: 1;
 }
