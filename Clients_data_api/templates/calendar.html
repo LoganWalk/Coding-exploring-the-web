@@ -2487,29 +2487,8 @@ function buildMowingChecklist() {
                  * Find the actual client object.
                  */
                 const client =
-                    allClients.find(existingClient =>
-
-                        String(
-                            existingClient.first_name || ''
-                        )
-                        .trim()
-                        .toLowerCase() ===
-                        String(firstName)
-                        .trim()
-                        .toLowerCase()
-
-                        &&
-
-                        String(
-                            existingClient.last_name || ''
-                        )
-                        .trim()
-                        .toLowerCase() ===
-                        String(lastName)
-                        .trim()
-                        .toLowerCase()
-
-                    );
+                    findClientById(card.dataset.clientId) ||
+                    findClientByName(firstName, lastName);
 
 
                 /*
