@@ -98,12 +98,57 @@ def save_calendar_schedule():
 
     data = request.get_json()
 
-    if not data:
+    if not isinstance(data, dict) or not isinstance(data.get("week"), dict):
 
         return jsonify({
             "status": "error",
-            "message": "No schedule data received."
+            "message": "Schedule must contain a valid week."
         }), 400
+
+    weekdays = [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday"
+    ]
+
+    seen_client_ids = set()
+
+    for day in weekdays:
+
+        entries = data["week"].get(day, [])
+
+        if not isinstance(entries, list):
+            return jsonify({
+                "status": "error",
+                "message": f"{day.title()} must contain a list of scheduled clients."
+            }), 400
+
+        for entry in entries:
+
+            if not isinstance(entry, dict):
+                return jsonify({
+                    "status": "error",
+                    "message": f"Invalid client entry in {day.title()}."
+                }), 400
+
+            client_id = str(entry.get("client_id", "")).strip()
+
+            if not client_id:
+                return jsonify({
+                    "status": "error",
+                    "message": f"A scheduled client in {day.title()} is missing its client ID."
+                }), 400
+
+            if client_id in seen_client_ids:
+                return jsonify({
+                    "status": "error",
+                    "message": "A client can only be scheduled once per week."
+                }), 400
+
+            entry["client_id"] = client_id
+            seen_client_ids.add(client_id)
 
     week_key = cm.get_week_key()
 
