@@ -748,7 +748,21 @@ function renderRecommendations(clients) {
     let upcomingCount = 0;
 
 
+    const scheduledClientIds = new Set(
+        Array.from(document.querySelectorAll('.scheduled-client'))
+            .map(card => String(card.dataset.clientId || '').trim())
+            .filter(Boolean)
+    );
+
     clients.forEach(client => {
+
+        const clientId = String(client.client_id || '').trim();
+
+        // A client already placed on a weekday should not also
+        // appear in Recommendations.
+        if (clientId && scheduledClientIds.has(clientId)) {
+            return;
+        }
 
         if (!client.next_service) {
             return;
@@ -1314,78 +1328,48 @@ function setupRecommendationDropZones() {
 }
 function createRecommendationCard(client) {
 
-    const card =
-        document.createElement('div');
+    const card = document.createElement('div');
 
-    card.className =
-        'calendar-client';
-
+    card.className = 'calendar-client';
     card.draggable = true;
 
-    card.dataset.source =
-        'recommendation';
+    // Keep the same identity fields on every kind of client card.
+    card.dataset.clientId = client.client_id || '';
+    card.dataset.firstName = client.first_name || '';
+    card.dataset.lastName = client.last_name || '';
+    card.dataset.city = client.city || '';
+    card.dataset.frequency = client.frequency || '';
+    card.dataset.nextService = client.next_service || '';
+    card.dataset.source = 'recommendation';
+    card.dataset.recommendation = getRecommendationCategory(client);
 
-    card.dataset.recommendation =
-        getRecommendationCategory(client);
+    const name = document.createElement('strong');
+    name.textContent = `${client.first_name || ''} ${client.last_name || ''}`.trim();
 
-    card.innerHTML = `
-    <strong>
-        ${client.first_name}
-        ${client.last_name}
-    </strong>
+    const details = document.createElement('div');
+    details.textContent =
+        `${client.city || ''} · Next Service: ${client.next_service || 'N/A'} · ${client.frequency || 'N/A'}`;
 
-    <br>
+    card.append(name, details);
 
-    ${client.city}
+    card.addEventListener('dragstart', function(e) {
+        draggedClient = client;
+        dragSource = 'recommendation';
+        draggedCard = card;
+        draggedRecommendation = getRecommendationCategory(client);
 
-    <br>
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', client.client_id || '');
+        card.classList.add('dragging');
+    });
 
-    Next Service:
-    ${client.next_service}
-
-    <br>
-
-    Frequency:
-    ${client.frequency || 'N/A'}
-`;
-
-    card.addEventListener(
-        'dragstart',
-        function(e) {
-
-            draggedClient = client;
-
-            dragSource =
-                'recommendation';
-            draggedCard = card;
-
-            draggedRecommendation =
-                getRecommendationCategory(
-                    client
-                );
-
-            e.dataTransfer.effectAllowed =
-                'move';
-
-            card.classList.add(
-                'dragging'
-            );
-        }
-    );
-
-    card.addEventListener(
-        'dragend',
-        function() {
-
-            card.classList.remove(
-                'dragging'
-            );
-
-            draggedClient = null;
-            dragSource = null;
-            draggedRecommendation = null;
-        }
-    );
+    card.addEventListener('dragend', function() {
+        card.classList.remove('dragging');
+        draggedClient = null;
+        draggedCard = null;
+        dragSource = null;
+        draggedRecommendation = null;
+    });
 
     return card;
 }
@@ -2122,55 +2106,31 @@ document
 
 function removeClientEverywhere(client) {
 
+    const targetId = String(client.client_id || '').trim();
+
+    const targetFirst = String(client.first_name || '').trim().toLowerCase();
+    const targetLast = String(client.last_name || '').trim().toLowerCase();
+
     document
-        .querySelectorAll(
-            '.calendar-client, .scheduled-client'
-        )
+        .querySelectorAll('.calendar-client, .scheduled-client')
         .forEach(card => {
 
-            const firstName =
-                String(
-                    card.dataset.firstName || ''
-                )
-                .trim()
-                .toLowerCase();
+            const cardId = String(card.dataset.clientId || '').trim();
 
+            // Client ID is the source of truth. Names are only a
+            // compatibility fallback for older cards without IDs.
+            const matchesById =
+                targetId && cardId && targetId === cardId;
 
-            const lastName =
-                String(
-                    card.dataset.lastName || ''
-                )
-                .trim()
-                .toLowerCase();
+            const matchesLegacyName =
+                (!targetId || !cardId) &&
+                String(card.dataset.firstName || '').trim().toLowerCase() === targetFirst &&
+                String(card.dataset.lastName || '').trim().toLowerCase() === targetLast;
 
-
-            const targetFirst =
-                String(
-                    client.first_name || ''
-                )
-                .trim()
-                .toLowerCase();
-
-
-            const targetLast =
-                String(
-                    client.last_name || ''
-                )
-                .trim()
-                .toLowerCase();
-
-
-            if (
-                firstName === targetFirst &&
-                lastName === targetLast
-            ) {
-
+            if (matchesById || matchesLegacyName) {
                 card.remove();
-
             }
-
         });
-
 }
 /* =========================================================
    AUTO-SCROLL WHILE DRAGGING
@@ -3231,6 +3191,7 @@ async function loadSavedSchedule() {
     ];
 
     let anyScheduled = false;
+    const loadedClientKeys = new Set();
 
     days.forEach(day => {
 
@@ -3247,6 +3208,18 @@ async function loadSavedSchedule() {
         }
 
         entries.forEach(entry => {
+
+            const entryId = String(entry.client_id || '').trim();
+            const entryKey = entryId
+                ? `id:${entryId}`
+                : `name:${String(entry.first_name || '').trim().toLowerCase()}|${String(entry.last_name || '').trim().toLowerCase()}`;
+
+            if (loadedClientKeys.has(entryKey)) {
+                console.warn('Skipped duplicate scheduled client:', entryKey);
+                return;
+            }
+
+            loadedClientKeys.add(entryKey);
 
             const fullClient =
                 findClientById(entry.client_id) ||
@@ -3277,6 +3250,10 @@ async function loadSavedSchedule() {
         });
 
     });
+
+    // Rebuild recommendations after the saved schedule is restored.
+    // This keeps scheduled clients out of the recommendation lists.
+    renderRecommendations(allClients);
 
     if (anyScheduled) {
         buildGroupRoutes();
