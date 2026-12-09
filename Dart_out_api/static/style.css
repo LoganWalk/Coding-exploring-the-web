@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400;1,700&family=Rajdhani:wght@500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400;1,700&family=Rajdhani:wght@500;600;700&display=swap");
 
 :root {
   /* Main palette */
@@ -7,18 +7,18 @@
   --elevated-surface: #414141;
 
   /* Text */
-  --text-color: #E7E1E2;
-  --secondary-text: #A3A3A3;
+  --text-color: #e7e1e2;
+  --secondary-text: #a3a3a3;
 
   /* Primary and accent */
-  --primary-color: #F56B6B;
-  --accent-color: #DC143C;
-  --button-background: #1B1B1F;
+  --primary-color: #f56b6b;
+  --accent-color: #dc143c;
+  --button-background: #1b1b1f;
 
   /* Shadows */
-  --shadow-xs: 1px 3px 5px rgba(0, 0, 0, 0.20);
+  --shadow-xs: 1px 3px 5px rgba(0, 0, 0, 0.2);
   --shadow-sm: 0 3px 8px rgba(0, 0, 0, 0.24);
-  --shadow-md: 0 5px 12px rgba(0, 0, 0, 0.30);
+  --shadow-md: 0 5px 12px rgba(0, 0, 0, 0.3);
 
   /* Typography */
   --header-font: "Rajdhani", sans-serif;
@@ -223,7 +223,6 @@ h6 {
   background-color: var(--text-color);
 }
 
-
 /* Buttons use the primary red for their text. */
 button,
 input[type="button"],
@@ -238,16 +237,31 @@ button[type="reset"] {
   corner-shape: squircle;
 }
 
-
 /* Keep typed dart scores black and readable inside the input boxes. */
 .content input[type="number"] {
   color: #000000;
   -webkit-text-fill-color: #000000;
   opacity: 1;
-  background-color: #FFFFFF;
+  background-color: #ffffff;
 }
 
 .content input[type="number"]::placeholder {
   color: #666666;
   opacity: 1;
+}
+#content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 80px 40px 80px;
+  height: max-content;
+  width: max-content;
+  margin: auto;
+  background-color: #a3a3a3;
+  border-radius: 12px;
+  border: 1px solid var(--accent-color);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  top: 400px;
+  position: relative;
 }
