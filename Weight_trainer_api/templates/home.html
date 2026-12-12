@@ -19,24 +19,22 @@
         <a href="/about-page" class="header" id="head5">📚 About</a>
         <a href="/schedule-page" class="header" id="head6">🗓️ Schedule</a>
       </div>
+      <div class="button-box">
+        <button id="button"></button>
+      </div>
       <div id="signin-box">
         <form action="/signin-page" method="GET">
           <button type="submit" id="signin-button">🔐 Sign-in</button>
         </form>
       </div>
-
-      <div class="button-box">
-        <button id="button"></button>
-      </div>
-      <nav>
-        <div class="content">
+    </nav>
+      <div class="content">
           <h1 class="page">🏠 Home Page</h1>
 
-          <div id="box">
+        <div id="box">
             <h4>Social media links</h4>
-          </div>
         </div>
-      </nav>
+      </div>
     </nav>
     <script src="{{ url_for('static', filename='server.js') }}"></script>
   </body>

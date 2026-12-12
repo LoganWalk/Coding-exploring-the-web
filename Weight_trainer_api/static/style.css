@@ -1,9 +1,9 @@
 :root {
   /* FOUR-COLOR SYSTEM: 50 / 30 / 15 / 5 */
-  --color-main: #F4F6F8;       /* 50%: soft, cool light-gray canvas */
-  --color-accent: #0F766E;     /* 30%: confident, professional teal */
-  --color-structure: #526174;  /* 15%: lighter, matte slate */
-  --color-surface: #F4E5EA;    /* 5%: subtle blush-pink surface */
+  --color-main: #f4f6f8; /* 50%: soft, cool light-gray canvas */
+  --color-accent: #0f766e; /* 30%: confident, professional teal */
+  --color-structure: #526174; /* 15%: lighter, matte slate */
+  --color-surface: #f4e5ea; /* 5%: subtle blush-pink surface */
 
   /* Existing semantic names retained for compatibility */
   --base-dark-charcoal: var(--color-main);
@@ -165,7 +165,7 @@ html {
   font-size: 1.45em;
   padding: 2px 3px;
   height: 35px;
-  width: 175px;
+  width: fit-content;
   margin-top: 5px;
   background-color: transparent;
   border: 2px solid transparent;
@@ -286,7 +286,7 @@ a {
   font-size: 1.55em;
   padding: 2px 3px;
   height: 35px;
-  width: 175px;
+  width: fit-content;
   margin-top: 5px;
   background-color: var(--cyber-gold-yellow);
   border: 2px solid var(--varsity-blue);
@@ -695,4 +695,18 @@ a {
   font-family: monospace;
   font-weight: bold;
   font-size: 1em;
+}
+#builder-left {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: row;
+  width: 100%;
+  align-items: center;
+}
+#title-box,
+#supersets-container,
+#add-superset-box,
+#save-box {
+  width: fit-content;
+  height: fit-content;
 }

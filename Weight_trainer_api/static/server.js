@@ -39,6 +39,25 @@ const button = document.getElementById("button");
 // 1. Fixed: Changed getElementsById to getElementById
 const box = document.getElementById("buttons");
 
+const addWorkout = document.getElementById("addWorkout");
+const builder = document.getElementById("builder");
+const builderLeft = document.getElementById("builder-left");
+const titleBox = document.getElementById("title-box");
+const superSets = document.getElementById("supersets-container");
+const addSuperSets = document.getElementById("add-superset-box");
+const saveBox = document.getElementById("save-box");
+const exercisePanel = document.getElementById("exercise-panel");
+addWorkout.addEventListener("click", () => {
+  addWorkout.style.display = "none";
+  builder.style.display = "block";
+  builderLeft.style.display = "block";
+  titleBox.style.display = "block";
+  superSets.style.display = "block";
+  addSuperSets.style.display = "block";
+  saveBox.style.display = "block";
+  exercisePanel.style.display = "block";
+});
+
 button.addEventListener("click", () => {
   box.classList.toggle("clicked");
   // 2. Fixed: Changed classlList to classList
