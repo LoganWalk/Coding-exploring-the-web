@@ -205,34 +205,54 @@ def api_revenue():
     residential_revenue = 0.0
     commercial_revenue = 0.0
 
+    weekly_count = 0
+    bi_weekly_count = 0
+    residential_count = 0
+    commercial_count = 0
+    recurring_count = 0
+
     for client in client_dictionaries:
         try:
-            price = float(client.get('quote_price', 0))
+            price = max(0.0, float(client.get('quote_price', 0) or 0))
         except (ValueError, TypeError):
             price = 0.0
 
+        # This total includes every client, regardless of recurrence.
         total_roster_value += price
 
-        # Frequency breakdown
-        freq = str(client.get('frequency', '')).strip().lower()
+        recurring_value = str(
+            client.get('reoccuring', 'yes')
+        ).strip().lower()
 
-        if freq == "weekly":
+        if recurring_value not in ('yes', 'true', '1', 'y'):
+            continue
+
+        recurring_count += 1
+
+        # Only recurring clients contribute to the monthly projection.
+        frequency = str(client.get('frequency', '')).strip().lower()
+
+        if frequency == "weekly":
             weekly_revenue += price
+            weekly_count += 1
 
-        elif freq == "bi-weekly":
+        elif frequency in ("bi-weekly", "biweekly", "bi weekly"):
             bi_weekly_revenue += price
+            bi_weekly_count += 1
 
-        # Client type breakdown
+        # Support both the correctly spelled value and the spelling
+        # currently present in some existing client records.
         client_type = str(client.get('type', '')).strip().lower()
 
         if client_type == "residential":
             residential_revenue += price
+            residential_count += 1
 
-        elif client_type == "commerical":
-            # Matches the spelling currently used in clients.csv
+        elif client_type in ("commercial", "commerical"):
             commercial_revenue += price
+            commercial_count += 1
 
-    # Estimate monthly gross based on recurring frequency
+    # A four-week month is used consistently for the estimate.
     estimated_monthly_gross = (
         weekly_revenue * 4
     ) + (
@@ -244,27 +264,26 @@ def api_revenue():
             "total_combined_quote_value": round(total_roster_value, 2),
             "estimated_monthly_gross_revenue": round(
                 estimated_monthly_gross, 2
-            )
-        },
-
-        "breakdown_by_frequency": {
-            "weekly_single_rotation_value": round(
-                weekly_revenue, 2
             ),
+            "recurring_client_count": recurring_count
+        },
+        "breakdown_by_frequency": {
+            "weekly_single_rotation_value": round(weekly_revenue, 2),
             "bi_weekly_single_rotation_value": round(
                 bi_weekly_revenue, 2
-            )
-        },
-
-        "breakdown_by_client_type": {
-            "residential_value": round(
-                residential_revenue, 2
             ),
-            "commercial_value": round(
-                commercial_revenue, 2
-            )
+            "weekly_client_count": weekly_count,
+            "bi_weekly_client_count": bi_weekly_count
+        },
+        "breakdown_by_client_type": {
+            "residential_value": round(residential_revenue, 2),
+            "commercial_value": round(commercial_revenue, 2),
+            "residential_client_count": residential_count,
+            "commercial_client_count": commercial_count
         }
     })
+
+
 @app.route('/api/completed-jobs', methods=['GET'])
 def api_completed_jobs():
     return jsonify(cm.load_completed_jobs())
@@ -295,13 +314,11 @@ def finish_week():
 
 @app.route('/api/revenue/actual', methods=['GET'])
 def api_actual_revenue():
-    # Revenue math reads from the permanent job history, not the
-    # current-week completed-jobs list, so "Finish Week" resetting
-    # that list never loses revenue totals.
+    # Permanent job history is the source of truth. Finishing a week
+    # clears the current checklist, not the revenue history.
     completed_jobs = cm.load_job_history()
 
     today = datetime.today()
-
     today_revenue = 0.0
     week_revenue = 0.0
     month_revenue = 0.0
@@ -309,21 +326,27 @@ def api_actual_revenue():
 
     paid_total = 0.0
     unpaid_total = 0.0
+    paid_job_count = 0
+    unpaid_job_count = 0
     unpaid_jobs = []
 
     for job in completed_jobs:
+        if not isinstance(job, dict):
+            continue
+
         try:
-            amount = float(job.get('amount', 0))
+            amount = max(0.0, float(job.get('amount', 0) or 0))
         except (ValueError, TypeError):
             amount = 0.0
 
         total_revenue += amount
 
-        # Paid / unpaid split (job_history.json is the source of truth)
         if job.get('paid'):
             paid_total += amount
+            paid_job_count += 1
         else:
             unpaid_total += amount
+            unpaid_job_count += 1
             unpaid_jobs.append({
                 "job_id": job.get('job_id', ''),
                 "client_id": job.get('client_id', ''),
@@ -337,19 +360,23 @@ def api_actual_revenue():
 
         try:
             completed_date = datetime.strptime(
-                job.get('date_completed', ''),
+                str(job.get('date_completed', '')).strip(),
                 '%m%d%y'
             )
-        except ValueError:
+        except (ValueError, TypeError):
             continue
 
         if completed_date.date() == today.date():
             today_revenue += amount
 
+        # Compare both ISO week number and ISO week-year. The calendar
+        # year can differ from the ISO week-year around New Year's.
+        completed_iso = completed_date.isocalendar()
+        today_iso = today.isocalendar()
+
         if (
-            completed_date.isocalendar().week
-            == today.isocalendar().week
-            and completed_date.year == today.year
+            completed_iso.week == today_iso.week
+            and completed_iso.year == today_iso.year
         ):
             week_revenue += amount
 
@@ -366,6 +393,9 @@ def api_actual_revenue():
         "total_revenue": round(total_revenue, 2),
         "paid_total": round(paid_total, 2),
         "unpaid_total": round(unpaid_total, 2),
+        "job_count": paid_job_count + unpaid_job_count,
+        "paid_job_count": paid_job_count,
+        "unpaid_job_count": unpaid_job_count,
         "unpaid_jobs": unpaid_jobs
     })
 
