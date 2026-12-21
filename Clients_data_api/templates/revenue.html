@@ -1,303 +1,327 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Financial & Revenue Metrics</title>
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='style.css') }}"
-    />
-  </head>
-  <body>
-    <nav>
-      <a href="/">🏠 Dashboard</a>
-      <a
-        href="/revenue-page"
-        style="color: var(--accent); background: var(--accent-soft)"
-      >
-        💰 Revenue Analytics
-      </a>
-      <a href="/calendar-page">📅 Work Agenda</a>
-      <a href="/client-page">🧑 Clients</a>
-      <img
-        id="image"
-        src="https://mail.google.com/mail/u/0?ui=2&ik=c86d39d499&attid=0.1&permmsgid=msg-f:1873875814774685893&th=1a01582014d740c5&view=att&disp=safe&realattid=f_msytoggp0&zw"
-        ,
-        width="60"
-        ,
-        height="60"
-      />
-    </nav>
-    <div class="content">
-      <h1>💰 Business Cash Flow & Profit Centers</h1>
-      <!-- ================================================= -->
-      <!-- ACTUAL REVENUE -->
-      <!-- ================================================= -->
-      <div class="post actual-revenue-section">
-        <h2>💵 Actual Revenue</h2>
-        <p style="color: var(--ink-muted); font-size: 0.9rem">
-          Revenue from jobs that have already been completed.
-        </p>
-        <div class="revenue-stats">
-          <div class="revenue-stat">
-            <h3>Today</h3>
-            <p id="actual-today">$0.00</p>
-          </div>
-          <div class="revenue-stat">
-            <h3>This Week</h3>
-            <p id="actual-week">$0.00</p>
-          </div>
-          <div class="revenue-stat">
-            <h3>This Month</h3>
-            <p id="actual-month">$0.00</p>
-          </div>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Revenue Analytics</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>
+    <a href="/">🏠 Dashboard</a>
+    <a href="/revenue-page" style="color: var(--accent); background: var(--accent-soft)">💰 Revenue Analytics</a>
+    <a href="/calendar-page">📅 Work Agenda</a>
+    <a href="/client-page">🧑 Clients</a>
+    <img id="image" src="https://mail.google.com/mail/u/0?ui=2&ik=c86d39d499&attid=0.1&permmsgid=msg-f:1873875814774685893&th=1a01582014d740c5&view=att&disp=safe&realattid=f_msytoggp0&zw" width="60" height="60">
+  </nav>
+
+  <main class="content revenue-page">
+    <header class="revenue-page-header">
+      <div>
+        <h1>Revenue Analytics</h1>
+        <p>Track completed work, payments, and estimated recurring income.</p>
+      </div>
+      <button id="refresh-revenue" type="button">Refresh Data</button>
+    </header>
+
+    <p id="revenue-status" class="revenue-status" role="status" aria-live="polite"></p>
+
+    <section class="post actual-revenue-section">
+      <div class="revenue-section-heading">
+        <div>
+          <h2>Actual Revenue</h2>
+          <p>Money earned from jobs that have been completed.</p>
         </div>
-        <div class="actual-total">
-          <h3>Total Completed Revenue</h3>
-          <p id="actual-total">$0.00</p>
+        <div class="revenue-total-inline">
+          <span>Total Completed Revenue</span>
+          <strong id="actual-total">$0.00</strong>
         </div>
       </div>
-      <!-- ================================================= -->
-      <!-- MONEY OWED (PAID / UNPAID) -->
-      <!-- ================================================= -->
-      <div class="post owed-section">
-        <h2>🧾 Money Owed</h2>
-        <p style="color: var(--ink-muted); font-size: 0.9rem">
-          Completed jobs that haven't been marked paid yet.
-        </p>
-        <div class="revenue-stats">
-          <div class="revenue-stat">
-            <h3>Unpaid</h3>
-            <p id="unpaid-total">$0.00</p>
-          </div>
-          <div class="revenue-stat">
-            <h3>Paid</h3>
-            <p id="paid-total">$0.00</p>
+
+      <div class="revenue-stats">
+        <div class="revenue-stat">
+          <h3>Today</h3>
+          <p id="actual-today">$0.00</p>
+        </div>
+        <div class="revenue-stat">
+          <h3>This Week</h3>
+          <p id="actual-week">$0.00</p>
+        </div>
+        <div class="revenue-stat">
+          <h3>This Month</h3>
+          <p id="actual-month">$0.00</p>
+        </div>
+        <div class="revenue-stat">
+          <h3>Jobs Completed</h3>
+          <p id="completed-count">0</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="post owed-section">
+      <div class="revenue-section-heading">
+        <div>
+          <h2>Payment Tracking</h2>
+          <p>Completed jobs are counted as paid only after you mark them paid.</p>
+        </div>
+        <div class="payment-summary">
+          <span id="paid-percent">0% collected</span>
+          <div class="payment-progress-track">
+            <div id="paid-progress" class="payment-progress-fill"></div>
           </div>
         </div>
-        <div id="unpaid-list"></div>
       </div>
-      <!-- ================================================= -->
-      <!-- PREDICTED REVENUE -->
-      <!-- ================================================= -->
-      <div class="post predicted-revenue-section">
-        <h2>📈 Predicted Revenue</h2>
-        <p style="color: var(--ink-muted); font-size: 0.9rem">
-          Estimated revenue based on your active recurring clients.
-        </p>
-        <div
-          class="post"
-          style="border-left: 5px solid var(--accent); margin-top: 20px"
-        >
-          <h3>Estimated Monthly Gross Income</h3>
-          <p
-            id="monthly-gross"
-            style="
-              font-size: 2.2rem;
-              font-weight: 700;
-              color: var(--accent);
-              margin: 8px 0;
-            "
-          >
-            $0.00
-          </p>
-          <p style="color: var(--ink-muted); font-size: 0.9rem">
-            Calculated pipeline based on active recurring intervals.
-          </p>
+
+      <div class="revenue-stats payment-stats">
+        <div class="revenue-stat">
+          <h3>Paid</h3>
+          <p id="paid-total">$0.00</p>
+          <small id="paid-count">0 jobs</small>
         </div>
-        <h3 style="margin-top: 28px">Financial Breakdown</h3>
-        <dl class="student-details">
-          <dt>Total Combined Quote Value</dt>
-          <dd id="total-value">$0.00</dd>
-          <dt>Weekly Rotation Income</dt>
-          <dd id="weekly-val">$0.00</dd>
-          <dt>Bi-Weekly Rotation Income</dt>
-          <dd id="biweekly-val">$0.00</dd>
-          <dt>Residential Accounts Pool</dt>
-          <dd id="residential-val">$0.00</dd>
-          <dt>Commercial Accounts Pool</dt>
-          <dd id="commercial-val">$0.00</dd>
-        </dl>
+        <div class="revenue-stat">
+          <h3>Outstanding</h3>
+          <p id="unpaid-total">$0.00</p>
+          <small id="unpaid-count">0 jobs</small>
+        </div>
       </div>
-    </div>
-    <script>
-      // =====================================================
-      // LOAD ACTUAL REVENUE
-      // =====================================================
 
-      function formatJobDate(raw) {
-        const text = String(raw || "");
+      <div class="unpaid-list-header">
+        <h3>Outstanding Payments</h3>
+        <span>Oldest jobs first</span>
+      </div>
+      <div id="unpaid-list" class="unpaid-list">
+        <p class="revenue-empty">Loading outstanding payments...</p>
+      </div>
+    </section>
 
-        if (text.length !== 6) {
-          return text;
-        }
+    <section class="post predicted-revenue-section">
+      <div class="revenue-section-heading">
+        <div>
+          <h2>Estimated Recurring Revenue</h2>
+          <p>Projection based on active recurring clients and their quoted prices.</p>
+        </div>
+        <div class="revenue-total-inline projected-total">
+          <span>Estimated Monthly Gross</span>
+          <strong id="monthly-gross">$0.00</strong>
+        </div>
+      </div>
 
-        return (
-          text.slice(0, 2) + "/" + text.slice(2, 4) + "/" + text.slice(4, 6)
-        );
+      <div class="revenue-breakdown-grid">
+        <div class="revenue-breakdown-card">
+          <h3>By Service Frequency</h3>
+          <div class="breakdown-line">
+            <div><span>Weekly rotation</span><strong id="weekly-val">$0.00</strong></div>
+            <div class="breakdown-track"><span id="weekly-bar"></span></div>
+            <small id="weekly-count">0 clients</small>
+          </div>
+          <div class="breakdown-line">
+            <div><span>Bi-weekly rotation</span><strong id="biweekly-val">$0.00</strong></div>
+            <div class="breakdown-track"><span id="biweekly-bar"></span></div>
+            <small id="biweekly-count">0 clients</small>
+          </div>
+        </div>
+
+        <div class="revenue-breakdown-card">
+          <h3>By Client Type</h3>
+          <div class="breakdown-line">
+            <div><span>Residential</span><strong id="residential-val">$0.00</strong></div>
+            <div class="breakdown-track"><span id="residential-bar"></span></div>
+            <small id="residential-count">0 clients</small>
+          </div>
+          <div class="breakdown-line">
+            <div><span>Commercial</span><strong id="commercial-val">$0.00</strong></div>
+            <div class="breakdown-track"><span id="commercial-bar"></span></div>
+            <small id="commercial-count">0 clients</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="revenue-roster-total">
+        <span>Total quoted value across all clients</span>
+        <strong id="total-value">$0.00</strong>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const currency = value =>
+      "$" + Number(value || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+    const setText = (id, value) => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
+    };
+
+    function setBar(id, value, maximum) {
+      const bar = document.getElementById(id);
+      if (!bar) return;
+      const percent = maximum > 0 ? (Number(value || 0) / maximum) * 100 : 0;
+      bar.style.width = Math.max(0, Math.min(100, percent)) + "%";
+    }
+
+    function formatJobDate(raw) {
+      const value = String(raw || "");
+      if (value.length !== 6) return value || "Date unavailable";
+      return value.slice(0, 2) + "/" + value.slice(2, 4) + "/" + value.slice(4, 6);
+    }
+
+    function renderUnpaidList(jobs) {
+      const list = document.getElementById("unpaid-list");
+      list.replaceChildren();
+
+      if (!jobs.length) {
+        const empty = document.createElement("p");
+        empty.className = "revenue-empty";
+        empty.textContent = "Nothing outstanding. All completed jobs are paid.";
+        list.appendChild(empty);
+        return;
       }
 
-      function loadActualRevenue() {
-        fetch("/api/revenue/actual")
-          .then(function (response) {
-            return response.json();
-          })
-          .then(function (data) {
-            document.getElementById("actual-today").textContent =
-              "$" + Number(data.today_revenue).toFixed(2);
+      jobs.forEach(job => {
+        const row = document.createElement("div");
+        row.className = "owed-row";
 
-            document.getElementById("actual-week").textContent =
-              "$" + Number(data.week_revenue).toFixed(2);
+        const info = document.createElement("div");
+        info.className = "owed-info";
 
-            document.getElementById("actual-month").textContent =
-              "$" + Number(data.month_revenue).toFixed(2);
+        const name = document.createElement("strong");
+        name.textContent = [job.first_name, job.last_name].filter(Boolean).join(" ") || "Client";
 
-            document.getElementById("actual-total").textContent =
-              "$" + Number(data.total_revenue).toFixed(2);
+        const detail = document.createElement("span");
+        detail.textContent = [
+          job.city,
+          job.type_of_service,
+          formatJobDate(job.date_completed)
+        ].filter(Boolean).join(" • ");
 
-            document.getElementById("unpaid-total").textContent =
-              "$" + Number(data.unpaid_total || 0).toFixed(2);
+        info.append(name, detail);
 
-            document.getElementById("paid-total").textContent =
-              "$" + Number(data.paid_total || 0).toFixed(2);
+        const amount = document.createElement("strong");
+        amount.className = "owed-amount";
+        amount.textContent = currency(job.amount);
 
-            renderUnpaidList(data.unpaid_jobs || []);
-          })
-          .catch(function (error) {
-            console.error("Error loading actual revenue:", error);
-          });
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "paid-toggle";
+        button.textContent = "Mark paid";
+        button.addEventListener("click", () => markJobPaid(job.job_id, button));
+
+        row.append(info, amount, button);
+        list.appendChild(row);
+      });
+    }
+
+    async function loadActualRevenue() {
+      const response = await fetch("/api/revenue/actual");
+      if (!response.ok) throw new Error("Could not load completed revenue.");
+      const data = await response.json();
+
+      setText("actual-today", currency(data.today_revenue));
+      setText("actual-week", currency(data.week_revenue));
+      setText("actual-month", currency(data.month_revenue));
+      setText("actual-total", currency(data.total_revenue));
+      setText("completed-count", Number(data.job_count || 0).toLocaleString());
+      setText("paid-total", currency(data.paid_total));
+      setText("unpaid-total", currency(data.unpaid_total));
+      setText("paid-count", (data.paid_job_count || 0) + " jobs");
+      setText("unpaid-count", (data.unpaid_job_count || 0) + " jobs");
+
+      const total = Number(data.total_revenue || 0);
+      const paid = Number(data.paid_total || 0);
+      const percent = total > 0 ? Math.round((paid / total) * 100) : 0;
+      setText("paid-percent", percent + "% collected");
+      document.getElementById("paid-progress").style.width = percent + "%";
+
+      renderUnpaidList(data.unpaid_jobs || []);
+    }
+
+    async function loadPredictedRevenue() {
+      const response = await fetch("/api/revenue");
+      if (!response.ok) throw new Error("Could not load recurring revenue estimates.");
+      const data = await response.json();
+
+      const summary = data.summary || {};
+      const frequency = data.breakdown_by_frequency || {};
+      const clientType = data.breakdown_by_client_type || {};
+
+      setText("monthly-gross", currency(summary.estimated_monthly_gross_revenue));
+      setText("total-value", currency(summary.total_combined_quote_value));
+
+      const weekly = Number(frequency.weekly_single_rotation_value || 0);
+      const biweekly = Number(frequency.bi_weekly_single_rotation_value || 0);
+      const residential = Number(clientType.residential_value || 0);
+      const commercial = Number(clientType.commercial_value || 0);
+
+      setText("weekly-val", currency(weekly));
+      setText("biweekly-val", currency(biweekly));
+      setText("residential-val", currency(residential));
+      setText("commercial-val", currency(commercial));
+
+      setText("weekly-count", (frequency.weekly_client_count || 0) + " clients");
+      setText("biweekly-count", (frequency.bi_weekly_client_count || 0) + " clients");
+      setText("residential-count", (clientType.residential_client_count || 0) + " clients");
+      setText("commercial-count", (clientType.commercial_client_count || 0) + " clients");
+
+      const frequencyMax = Math.max(weekly, biweekly);
+      const typeMax = Math.max(residential, commercial);
+      setBar("weekly-bar", weekly, frequencyMax);
+      setBar("biweekly-bar", biweekly, frequencyMax);
+      setBar("residential-bar", residential, typeMax);
+      setBar("commercial-bar", commercial, typeMax);
+    }
+
+    async function markJobPaid(jobId, button) {
+      if (!jobId) {
+        setText("revenue-status", "This job is missing its ID and could not be updated.");
+        return;
       }
 
-      // =====================================================
-      // UNPAID JOBS LIST
-      // =====================================================
+      button.disabled = true;
+      button.textContent = "Updating...";
 
-      function renderUnpaidList(jobs) {
-        const list = document.getElementById("unpaid-list");
-
-        list.innerHTML = "";
-
-        if (jobs.length === 0) {
-          const empty = document.createElement("p");
-          empty.textContent = "Nothing owed — every completed job is paid.";
-          list.appendChild(empty);
-          return;
-        }
-
-        // Oldest first, so the jobs owed the longest are on top.
-        jobs.sort(function (a, b) {
-          const keyA =
-            a.date_completed.slice(4, 6) + a.date_completed.slice(0, 4);
-          const keyB =
-            b.date_completed.slice(4, 6) + b.date_completed.slice(0, 4);
-          return keyA.localeCompare(keyB);
-        });
-
-        jobs.forEach(function (job) {
-          const row = document.createElement("div");
-          row.className = "owed-row";
-
-          const info = document.createElement("div");
-          info.className = "owed-info";
-
-          const name = document.createElement("strong");
-          name.textContent = job.first_name + " " + job.last_name;
-
-          const detail = document.createElement("span");
-          detail.textContent =
-            job.city +
-            " • " +
-            job.type_of_service +
-            " • " +
-            formatJobDate(job.date_completed);
-
-          info.appendChild(name);
-          info.appendChild(detail);
-
-          const amount = document.createElement("span");
-          amount.className = "owed-amount";
-          amount.textContent = "$" + Number(job.amount).toFixed(2);
-
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "paid-toggle";
-          button.textContent = "Mark paid";
-          button.addEventListener("click", function () {
-            markJobPaid(job.job_id);
-          });
-
-          row.appendChild(info);
-          row.appendChild(amount);
-          row.appendChild(button);
-
-          list.appendChild(row);
-        });
-      }
-
-      function markJobPaid(jobId) {
-        fetch("/api/jobs/paid", {
+      try {
+        const response = await fetch("/api/jobs/paid", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ job_id: jobId, paid: true }),
-        })
-          .then(function (response) {
-            return response.json();
-          })
-          .then(function (result) {
-            if (result.status === "success") {
-              loadActualRevenue();
-            } else {
-              alert(result.message || "Could not mark this job as paid.");
-            }
-          })
-          .catch(function (error) {
-            console.error("Error marking job paid:", error);
-            alert("Could not mark this job as paid.");
-          });
-      }
-
-      loadActualRevenue();
-
-      // =====================================================
-      // LOAD PREDICTED REVENUE
-      // =====================================================
-
-      fetch("/api/revenue")
-        .then(function (response) {
-          return response.json();
-        })
-        .then(function (data) {
-          document.getElementById("monthly-gross").textContent =
-            "$" +
-            Number(data.summary.estimated_monthly_gross_revenue).toFixed(2);
-
-          document.getElementById("total-value").textContent =
-            "$" + Number(data.summary.total_combined_quote_value).toFixed(2);
-
-          document.getElementById("weekly-val").textContent =
-            "$" +
-            Number(
-              data.breakdown_by_frequency.weekly_single_rotation_value,
-            ).toFixed(2);
-
-          document.getElementById("biweekly-val").textContent =
-            "$" +
-            Number(
-              data.breakdown_by_frequency.bi_weekly_single_rotation_value,
-            ).toFixed(2);
-
-          document.getElementById("residential-val").textContent =
-            "$" +
-            Number(data.breakdown_by_client_type.residential_value).toFixed(2);
-
-          document.getElementById("commercial-val").textContent =
-            "$" +
-            Number(data.breakdown_by_client_type.commercial_value).toFixed(2);
-        })
-        .catch(function (error) {
-          console.error("Error loading predicted revenue:", error);
+          body: JSON.stringify({ job_id: jobId, paid: true })
         });
-    </script>
-  </body>
+        const result = await response.json();
+
+        if (!response.ok || result.status !== "success") {
+          throw new Error(result.message || "Could not mark this job as paid.");
+        }
+
+        await loadActualRevenue();
+        setText("revenue-status", "Payment status updated.");
+      } catch (error) {
+        button.disabled = false;
+        button.textContent = "Mark paid";
+        setText("revenue-status", error.message || "Could not update payment status.");
+      }
+    }
+
+    async function refreshRevenue() {
+      const button = document.getElementById("refresh-revenue");
+      button.disabled = true;
+      button.textContent = "Refreshing...";
+
+      try {
+        await Promise.all([loadActualRevenue(), loadPredictedRevenue()]);
+        setText("revenue-status", "Revenue data is up to date.");
+      } catch (error) {
+        console.error("Revenue loading error:", error);
+        setText("revenue-status", error.message || "Some revenue data could not be loaded.");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Refresh Data";
+      }
+    }
+
+    document.getElementById("refresh-revenue").addEventListener("click", refreshRevenue);
+    refreshRevenue();
+  </script>
+</body>
 </html>
