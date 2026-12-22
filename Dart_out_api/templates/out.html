@@ -3,19 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dart Outs Out Page</title>
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='style.css') }}"
-    />
+    <title>Dart Outs | Checkout</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
   </head>
   <body>
-    <nav>
+    <nav class="site-nav" aria-label="Main navigation">
       <div class="buttons">
-        <div class="circle-lines">
-          <span></span>
-          <span></span>
-          <span></span>
+        <div class="circle-lines" aria-hidden="true">
+          <span></span><span></span><span></span>
         </div>
         <a href="/statistics-page" class="header" id="head3">📊 Statistics</a>
         <a href="/outs-page" class="selected" id="head2">🎯 Outs</a>
@@ -24,153 +19,144 @@
     </nav>
 
     <main class="content" id="content">
-      <h1 class="page">🎯 Outs</h1>
+      <header class="page-heading">
+        <p class="eyebrow">DART OUTS</p>
+        <h1>Checkout</h1>
+        <p class="page-description">Choose your out type, enter your score, and track each dart.</p>
+      </header>
 
-      <!-- Step 1: out type -->
-      <form action="/out-type" method="POST">
-        <div id="button-box">
-          <div>
-            <button
-              type="submit"
-              id="double-out"
-              name="out_type"
-              value="double"
-            >
-              Double Out
-            </button>
+      <div class="out-layout">
+        <section class="play-panel" aria-labelledby="play-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">MATCH SETUP</p>
+              <h2 id="play-heading">Your turn</h2>
+            </div>
+            <span class="section-mark">01</span>
           </div>
-          <div>
-            <button
-              type="submit"
-              id="straight-out"
-              name="out_type"
-              value="straight"
-            >
-              Straight Out
-            </button>
-          </div>
-        </div>
-      </form>
-      <div class="routes">
-        <p>{{ message }}</p>
-        <p>Check out option 1: {{ route }}</p>
-        <p>Check out option 2: {{ route_two }}</p>
-        <p>Check out option 3: {{ route_three }}</p>
-      </div>
 
-      <!-- Step 2: starting number -->
-      <form action="/first-num" method="POST">
-        <div id="start-num-box" style="display: none">
-          <label for="start">Enter your starting number</label>
-          <input
-            id="start"
-            name="start"
-            type="number"
-            min="2"
-            max="501"
-            placeholder="Enter your starting number"
-            required
-          />
-          <button type="submit" id="startSubmit">Submit</button>
-        </div>
-      </form>
+          <form action="/out-type" method="POST" class="mode-form">
+            <div class="field-heading">
+              <label>Choose checkout type</label>
+              <span class="field-hint">Select one to begin</span>
+            </div>
+            <div id="button-box" class="mode-options">
+              <button type="submit" id="double-out" name="out_type" value="double" class="mode-button">
+                <span class="mode-title">Double Out</span>
+                <span class="mode-description">Finish on a double</span>
+              </button>
+              <button type="submit" id="straight-out" name="out_type" value="straight" class="mode-button">
+                <span class="mode-title">Straight Out</span>
+                <span class="mode-description">Finish on any scoring segment</span>
+              </button>
+            </div>
+          </form>
 
-      <!-- Steps 3-5: double out darts -->
-      <div id="input-box-double">
-        <form action="/first-dart-double" method="POST">
-          <div id="double-box1" style="display: none">
-            <label for="double-input1">Enter what you hit</label>
-            <input
-              id="double-input1"
-              name="hitDouble1"
-              type="number"
-              min="0"
-              max="60"
-              step="1"
-              required
-            />
-            <button type="submit" id="double-Submit1">Submit</button>
-          </div>
-        </form>
-        <form action="/second-dart-double" method="POST">
-          <div id="double-box2" style="display: none">
-            <label for="double-input2">Enter what you hit</label>
-            <input
-              id="double-input2"
-              name="hitDouble2"
-              type="number"
-              min="0"
-              max="60"
-              step="1"
-              required
-            />
-            <button type="submit" id="double-Submit2">Submit</button>
-          </div>
-        </form>
-        <form action="/third-dart-double" method="POST">
-          <div id="double-box3" style="display: none">
-            <label for="double-input3">Enter what you hit</label>
-            <input
-              id="double-input3"
-              name="hitDouble3"
-              type="number"
-              min="0"
-              max="60"
-              step="1"
-              required
-            />
-            <button type="submit" id="double-Submit3">Submit</button>
-          </div>
-        </form>
-      </div>
+          <div class="step-divider"></div>
 
-      <!-- Steps 3-5: straight out darts -->
-      <div id="input-box-straight">
-        <form action="/first-dart-straight" method="POST">
-          <div id="straight-box1" style="display: none">
-            <label for="straight-input1">Enter what you hit</label>
-            <input
-              id="straight-input1"
-              name="hitStraight1"
-              type="number"
-              min="0"
-              max="60"
-              step="1"
-              required
-            />
-            <button type="submit" id="straight-Submit1">Submit</button>
+          <form action="/first-num" method="POST" class="entry-form">
+            <div id="start-num-box" class="entry-step" style="display: none">
+              <div class="step-label"><span>02</span><label for="start">Starting score</label></div>
+              <p class="step-description">Enter the score you are starting this turn with.</p>
+              <div class="input-row">
+                <input id="start" name="start" type="number" min="2" max="501" placeholder="Example: 501" required />
+                <button type="submit" id="startSubmit" class="submit-button">Start turn</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="input-box-double" class="dart-entry-group">
+            <form action="/first-dart-double" method="POST" class="entry-form">
+              <div id="double-box1" class="entry-step" style="display: none">
+                <div class="step-label"><span>03</span><label for="double-input1">First dart</label></div>
+                <p class="step-description">Enter the score from your first dart.</p>
+                <div class="input-row">
+                  <input id="double-input1" name="hitDouble1" type="number" min="0" max="60" step="1" placeholder="0–60" required />
+                  <button type="submit" id="double-Submit1" class="submit-button">Submit dart</button>
+                </div>
+              </div>
+            </form>
+            <form action="/second-dart-double" method="POST" class="entry-form">
+              <div id="double-box2" class="entry-step" style="display: none">
+                <div class="step-label"><span>04</span><label for="double-input2">Second dart</label></div>
+                <p class="step-description">Enter the score from your second dart.</p>
+                <div class="input-row">
+                  <input id="double-input2" name="hitDouble2" type="number" min="0" max="60" step="1" placeholder="0–60" required />
+                  <button type="submit" id="double-Submit2" class="submit-button">Submit dart</button>
+                </div>
+              </div>
+            </form>
+            <form action="/third-dart-double" method="POST" class="entry-form">
+              <div id="double-box3" class="entry-step" style="display: none">
+                <div class="step-label"><span>05</span><label for="double-input3">Third dart</label></div>
+                <p class="step-description">Enter the score from your third dart.</p>
+                <div class="input-row">
+                  <input id="double-input3" name="hitDouble3" type="number" min="0" max="60" step="1" placeholder="0–60" required />
+                  <button type="submit" id="double-Submit3" class="submit-button">Submit dart</button>
+                </div>
+              </div>
+            </form>
           </div>
-        </form>
-        <form action="/second-dart-straight" method="POST">
-          <div id="straight-box2" style="display: none">
-            <label for="straight-input2">Enter what you hit</label>
-            <input
-              id="straight-input2"
-              name="hitStraight2"
-              type="number"
-              min="0"
-              max="60"
-              step="1"
-              required
-            />
-            <button type="submit" id="straight-Submit2">Submit</button>
+
+          <div id="input-box-straight" class="dart-entry-group">
+            <form action="/first-dart-straight" method="POST" class="entry-form">
+              <div id="straight-box1" class="entry-step" style="display: none">
+                <div class="step-label"><span>03</span><label for="straight-input1">First dart</label></div>
+                <p class="step-description">Enter the score from your first dart.</p>
+                <div class="input-row">
+                  <input id="straight-input1" name="hitStraight1" type="number" min="0" max="60" step="1" placeholder="0–60" required />
+                  <button type="submit" id="straight-Submit1" class="submit-button">Submit dart</button>
+                </div>
+              </div>
+            </form>
+            <form action="/second-dart-straight" method="POST" class="entry-form">
+              <div id="straight-box2" class="entry-step" style="display: none">
+                <div class="step-label"><span>04</span><label for="straight-input2">Second dart</label></div>
+                <p class="step-description">Enter the score from your second dart.</p>
+                <div class="input-row">
+                  <input id="straight-input2" name="hitStraight2" type="number" min="0" max="60" step="1" placeholder="0–60" required />
+                  <button type="submit" id="straight-Submit2" class="submit-button">Submit dart</button>
+                </div>
+              </div>
+            </form>
+            <form action="/third-dart-straight" method="POST" class="entry-form">
+              <div id="straight-box3" class="entry-step" style="display: none">
+                <div class="step-label"><span>05</span><label for="straight-input3">Third dart</label></div>
+                <p class="step-description">Enter the score from your third dart.</p>
+                <div class="input-row">
+                  <input id="straight-input3" name="hitStraight3" type="number" min="0" max="60" step="1" placeholder="0–60" required />
+                  <button type="submit" id="straight-Submit3" class="submit-button">Submit dart</button>
+                </div>
+              </div>
+            </form>
           </div>
-        </form>
-        <form action="/third-dart-straight" method="POST">
-          <div id="straight-box3" style="display: none">
-            <label for="straight-input3">Enter what you hit</label>
-            <input
-              id="straight-input3"
-              name="hitStraight3"
-              type="number"
-              min="0"
-              max="60"
-              step="1"
-              required
-            />
-            <button type="submit" id="straight-Submit3">Submit</button>
+        </section>
+
+        <aside class="results-panel" aria-labelledby="results-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">LIVE CHECKOUT</p>
+              <h2 id="results-heading">Your outs</h2>
+            </div>
+            <span class="results-icon">🎯</span>
           </div>
-        </form>
+          <div class="routes" aria-live="polite">
+            <p class="result-message">{{ message or "Your checkout suggestions will appear here." }}</p>
+            <div class="route-option">
+              <span class="route-number">01</span>
+              <div><span class="route-label">Option 1</span><p>{{ route or "—" }}</p></div>
+            </div>
+            <div class="route-option">
+              <span class="route-number">02</span>
+              <div><span class="route-label">Option 2</span><p>{{ route_two or "—" }}</p></div>
+            </div>
+            <div class="route-option">
+              <span class="route-number">03</span>
+              <div><span class="route-label">Option 3</span><p>{{ route_three or "—" }}</p></div>
+            </div>
+          </div>
+          <p class="results-note">Checkout routes update as you enter each dart.</p>
+        </aside>
       </div>
     </main>
 
