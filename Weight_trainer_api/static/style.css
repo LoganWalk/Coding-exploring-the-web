@@ -710,3 +710,178 @@ a {
   width: fit-content;
   height: fit-content;
 }
+
+
+/* =========================================================
+   WORKOUT BUILDER GRID
+   Main workout workspace on the left, exercise library on the right.
+   ========================================================= */
+#builder {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  align-items: start;
+  gap: 24px;
+  width: min(1100px, calc(100% - 40px));
+  margin: 85px auto 190px;
+  padding: 22px;
+  background: var(--color-main);
+  border: 1px solid var(--color-structure);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-normal);
+}
+
+#builder-left {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: stretch;
+  gap: 18px;
+  min-width: 0;
+  width: 100%;
+}
+
+#title-box,
+#supersets-container,
+#add-superset-box,
+#save-box {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+#title-box {
+  padding: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-structure);
+  border-radius: var(--radius-medium);
+}
+
+#workout-title {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--color-structure);
+  background: var(--color-main);
+  border: 1px solid var(--color-structure);
+  border-radius: var(--radius-small);
+  font: 600 1rem monospace;
+}
+
+#supersets-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.superset {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-structure);
+  border-radius: var(--radius-medium);
+}
+
+.superset-label {
+  margin: 0 34px 14px 0;
+  color: var(--color-structure);
+  font: 700 1rem monospace;
+}
+
+.superset-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100px;
+  padding: 10px;
+  color: var(--color-structure);
+  background: var(--color-main);
+  border: 1px dashed var(--color-structure);
+  border-radius: var(--radius-small);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.remove-superset {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: var(--color-main);
+  background: var(--color-accent);
+  border: 0;
+  border-radius: var(--radius-small);
+  padding: 5px 9px;
+  cursor: pointer;
+}
+
+#add-superset-box,
+#save-box {
+  display: flex;
+  justify-content: flex-start;
+}
+
+#add-superset,
+#save-workout {
+  min-height: var(--button-height);
+  padding: 0 18px;
+  color: var(--color-main);
+  background: var(--color-accent);
+  border: 1px solid var(--color-structure);
+  border-radius: var(--radius-small);
+  font: 700 0.9rem monospace;
+  cursor: pointer;
+}
+
+#exercise-panel {
+  box-sizing: border-box;
+  position: sticky;
+  top: 24px;
+  min-width: 0;
+  min-height: 300px;
+  padding: 18px;
+  color: var(--color-structure);
+  background: var(--color-surface);
+  border: 1px solid var(--color-structure);
+  border-radius: var(--radius-medium);
+}
+
+#exercise-panel h2 {
+  margin: 0 0 14px;
+  font: 700 1.1rem monospace;
+}
+
+#exercise-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 760px) {
+  #builder {
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(100% - 24px);
+    margin-top: 70px;
+    padding: 14px;
+  }
+
+  #exercise-panel {
+    position: static;
+    min-height: 180px;
+  }
+}
+
+@media (max-width: 480px) {
+  .superset-slots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
